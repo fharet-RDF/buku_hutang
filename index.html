@@ -125,6 +125,30 @@
       max-width: 420px;
       margin: 28px auto;
     }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .auth-tabs button {
+      background: transparent;
+      border: 0;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .auth-tabs button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
     /* Dashboard Summary Grid */
     .stats-grid {
       display: grid;
@@ -380,9 +404,12 @@
       <strong>Konfigurasi Firebase belum diisi.</strong> Buka file <code>index.html</code>, lalu ganti nilai <code>firebaseConfig</code> dengan konfigurasi dari project Firebase barumu.
     </div>
 
-    <!-- Layar Login -->
+    <!-- Layar Login / Daftar -->
     <section id="authSection" class="card auth-wrap hidden">
-      <h2 style="margin:0 0 14px;font-size:1.08rem;text-align:center;">Masuk ke Pembukuan</h2>
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="active">Masuk</button>
+        <button type="button" id="tabRegister">Daftar Akun</button>
+      </div>
       <div id="authError" class="alert alert-err hidden"></div>
       <form id="authForm">
         <div class="field" style="margin-bottom:10px;">
@@ -390,10 +417,10 @@
           <input type="email" id="authEmail" required placeholder="nama@email.com" autocomplete="email" />
         </div>
         <div class="field" style="margin-bottom:14px;">
-          <label for="authPassword">Password</label>
+          <label for="authPassword">Password (minimal 6 karakter)</label>
           <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
         </div>
-        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Masuk</button>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Masuk ke Pembukuan</button>
       </form>
       <p class="hint" style="margin-top:12px;">
         Data hanya bisa dibaca dan ditulis oleh akun UID yang sedang login (aturan keamanan <code>users/$uid</code>).
@@ -625,6 +652,7 @@
       getAuth,
       onAuthStateChanged,
       signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
       signOut
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
@@ -641,13 +669,13 @@
     // 1. TEMPEL KONFIGURASI FIREBASE BARUMU DI SINI (Project Settings > Your apps)
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "AIzaSyCp02Pe0kgGqoWjFxZ8fbswGGszRDnoUgQ",
-      authDomain: "rdf21-a5810.firebaseapp.com",
-      databaseURL: "https://rdf21-a5810-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "rdf21-a5810",
-      storageBucket: "rdf21-a5810.firebasestorage.app",
-      messagingSenderId: "625113006082",
-      appId: "1:625113006082:web:5339cc47ea67c6239b271b"
+      apiKey: "GANTI_DENGAN_API_KEY",
+      authDomain: "GANTI_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://GANTI_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "GANTI_PROJECT_ID",
+      storageBucket: "GANTI_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "GANTI_SENDER_ID",
+      appId: "GANTI_APP_ID"
     };
 
     const WALLET_LABELS = {
@@ -714,6 +742,7 @@
     let unsubscribeTx = null;
     let transactions = []; // [{ id, ...data }]
     let summary = null;
+    let authMode = "login";
     let currentModalAction = "tambah_modal";
 
     const isConfigured =
@@ -772,7 +801,21 @@
       });
     }
 
-    // Auth UI (Login saja)
+    // Auth UI
+    $("tabLogin").addEventListener("click", () => {
+      authMode = "login";
+      $("tabLogin").classList.add("active");
+      $("tabRegister").classList.remove("active");
+      $("authSubmitBtn").textContent = "Masuk ke Pembukuan";
+      $("authError").classList.add("hidden");
+    });
+    $("tabRegister").addEventListener("click", () => {
+      authMode = "register";
+      $("tabRegister").classList.add("active");
+      $("tabLogin").classList.remove("active");
+      $("authSubmitBtn").textContent = "Daftar Akun Baru";
+      $("authError").classList.add("hidden");
+    });
     $("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!auth) return;
@@ -781,13 +824,17 @@
       $("authError").classList.add("hidden");
       $("authSubmitBtn").disabled = true;
       try {
-        await signInWithEmailAndPassword(auth, email, pass);
+        if (authMode === "login") {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        }
         $("authForm").reset();
       } catch (err) {
         const msgMap = {
           "auth/invalid-credential": "Email atau password salah.",
-          "auth/invalid-email": "Format email tidak valid.",
-          "auth/too-many-requests": "Terlalu banyak percobaan gagal. Coba lagi beberapa saat.",
+          "auth/email-already-in-use": "Email sudah terdaftar. Silakan pilih tab Masuk.",
+          "auth/weak-password": "Password minimal 6 karakter.",
           "auth/operation-not-allowed": "Login Email/Password belum diaktifkan di Firebase Console.",
           "auth/unauthorized-domain": "Domain ini belum terdaftar di Authorized domains Firebase Authentication."
         };
@@ -1202,7 +1249,7 @@
     $("btnExportCsv").addEventListener("click", () => {
       const safeCell = (v) => {
         let s = String(v ?? "");
-        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        if (/^[=+\-@]/.test(s)) s = "'" + s;
         return `"${s.replace(/"/g, '""')}"`;
       };
       const rows = [["Tanggal", "Jenis", "Status", "Keterangan", "Dari", "Ke", "Harga Modal", "Harga Jual", "Untung", "Nominal", "Biaya Admin"]];
