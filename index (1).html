@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembukuan Agen Pulsa &amp; BCA</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --bca: #0060af;
+      --bca-bg: #eff6ff;
+      --pulsa: #d97706;
+      --pulsa-bg: #fffbeb;
+      --tunai: #475569;
+      --tunai-bg: #f8fafc;
+      --laba: #059669;
+      --laba-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+    header small {
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-bca { background: var(--bca); color: #fff; }
+    .btn-laba { background: var(--laba); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: var(--bca-bg); color: #1e3a8a; border-color: #bfdbfe; }
+    .alert-warn { background: var(--pulsa-bg); color: #92400e; border-color: #fde68a; }
+    .alert-ok { background: var(--laba-bg); color: #065f46; border-color: #a7f3d0; }
+    .alert-err { background: var(--danger-bg); color: #991b1b; border-color: #fecaca; }
+
+    /* Auth Card */
+    .auth-wrap {
+      max-width: 420px;
+      margin: 28px auto;
+    }
+    /* Dashboard Summary Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 680px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .stat {
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .stat .label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .stat .val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    .stat.pulsa { background: var(--pulsa-bg); border-color: #fde68a; }
+    .stat.pulsa .val { color: #92400e; }
+    .stat.bca { background: var(--bca-bg); border-color: #bfdbfe; }
+    .stat.bca .val { color: var(--bca); }
+    .stat.tunai { background: var(--tunai-bg); }
+    .stat.laba { background: var(--laba-bg); border-color: #a7f3d0; }
+    .stat.laba .val { color: var(--laba); }
+
+    .balance-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--laba-bg);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .balance-bar.warn {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .nav-tab {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+      .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--bca);
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .profit-preview {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      background: var(--tunai-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+    .profit-preview.pos { background: var(--laba-bg); color: var(--laba); border-color: #a7f3d0; }
+    .profit-preview.neg { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+    .action-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 600px) {
+      .action-pills { grid-template-columns: repeat(4, 1fr); }
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      border-color: var(--bca);
+      background: var(--bca-bg);
+      color: var(--bca);
+    }
+
+    /* History List */
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 600px) {
+      .filter-row { grid-template-columns: 1.2fr 1fr 1fr; }
+    }
+    .mini-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      background: var(--tunai-bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .tx-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tx-item.voided {
+      opacity: 0.58;
+      background: #f8fafc;
+      text-decoration: line-through;
+    }
+    .tx-left { flex: 1; min-width: 200px; }
+    .tx-right { text-align: right; min-width: 120px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+    .b-jual { background: #e0f2fe; color: #0369a1; }
+    .b-tambah_modal { background: #dcfce7; color: #166534; }
+    .b-tarik_modal { background: #fef3c7; color: #92400e; }
+    .b-tarik_laba { background: #d1fae5; color: #065f46; }
+    .b-pindah_saldo { background: #ede9fe; color: #5b21b6; }
+    .b-void { background: #fee2e2; color: #991b1b; }
+    .tx-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .tx-actions { margin-top: 6px; display: flex; gap: 6px; justify-content: flex-end; }
+    .text-pos { color: var(--laba); font-weight: 700; }
+    .text-neg { color: var(--danger); font-weight: 700; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Pembukuan Agen Pulsa &amp; BCA</h1>
+        <small id="statusLine">Memuat koneksi Firebase...</small>
+      </div>
+      <div id="userBar" class="hidden" style="display:flex;align-items:center;gap:8px;">
+        <small id="userEmail"></small>
+        <button type="button" class="btn btn-ghost" id="btnLogoutTop">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="configWarning" class="alert alert-warn hidden">
+      <strong>Konfigurasi Firebase belum diisi.</strong> Buka file <code>index.html</code>, lalu ganti nilai <code>firebaseConfig</code> dengan konfigurasi dari project Firebase barumu.
+    </div>
+
+    <!-- Layar Login -->
+    <section id="authSection" class="card auth-wrap hidden">
+      <h2 style="margin:0 0 14px;font-size:1.08rem;text-align:center;">Masuk ke Pembukuan</h2>
+      <div id="authError" class="alert alert-err hidden"></div>
+      <form id="authForm">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" required placeholder="nama@email.com" autocomplete="email" />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Masuk</button>
+      </form>
+      <p class="hint" style="margin-top:12px;">
+        Data hanya bisa dibaca dan ditulis oleh akun UID yang sedang login (aturan keamanan <code>users/$uid</code>).
+      </p>
+    </section>
+
+    <!-- Aplikasi Utama -->
+    <section id="appSection" class="hidden">
+      <!-- Ringkasan Saldo -->
+      <div class="stats-grid">
+        <div class="stat pulsa">
+          <div class="label">Saldo Agen Pulsa</div>
+          <div class="val" id="statPulsa">Rp 0</div>
+        </div>
+        <div class="stat bca">
+          <div class="label">Saldo BCA</div>
+          <div class="val" id="statBca">Rp 0</div>
+        </div>
+        <div class="stat tunai">
+          <div class="label">Kas Tunai (Laci)</div>
+          <div class="val" id="statTunai">Rp 0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Total Modal Ditanam</div>
+          <div class="val" id="statModal">Rp 0</div>
+        </div>
+        <div class="stat laba">
+          <div class="label">Keuntungan Siap Diambil</div>
+          <div class="val" id="statLabaTersedia">Rp 0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Keuntungan Sudah Diambil</div>
+          <div class="val" id="statLabaDiambil">Rp 0</div>
+        </div>
+      </div>
+
+      <div id="balanceCheck" class="balance-bar" style="margin-bottom:14px;">
+        <span id="balanceLeft">Total Aset: Rp 0</span>
+        <span id="balanceRight">Modal + Laba: Rp 0 • Seimbang</span>
+      </div>
+
+      <!-- Navigasi Tab -->
+      <nav class="nav-tabs">
+        <button type="button" class="nav-tab active" data-tab="jual">Catat Jual</button>
+        <button type="button" class="nav-tab" data-tab="modal">Modal &amp; Laba</button>
+        <button type="button" class="nav-tab" data-tab="riwayat">Riwayat</button>
+        <button type="button" class="nav-tab" data-tab="pengaturan">Backup</button>
+      </nav>
+
+      <!-- Tab 1: Penjualan -->
+      <div id="panel-jual" class="card">
+        <h2 style="margin:0 0 12px;font-size:1.02rem;">Catat Transaksi Penjualan</h2>
+        <form id="formJual">
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="jualDate">Tanggal</label>
+              <input type="date" id="jualDate" required />
+            </div>
+            <div class="field">
+              <label for="jualNote">Keterangan / Produk</label>
+              <input type="text" id="jualNote" placeholder="Contoh: Token PLN 50rb / Transfer" required />
+            </div>
+            <div class="field">
+              <label for="jualSource">Modal Keluar Dari</label>
+              <select id="jualSource" required>
+                <option value="pulsa">Agen Pulsa</option>
+                <option value="bca">BCA</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="jualTarget">Pembayaran Pembeli Masuk Ke</label>
+              <select id="jualTarget" required>
+                <option value="bca">BCA</option>
+                <option value="tunai">Kas Tunai (Laci)</option>
+                <option value="pulsa">Agen Pulsa</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="jualModal">Harga Modal (Rp)</label>
+              <input type="number" id="jualModal" inputmode="numeric" min="0" step="1" placeholder="10500" required />
+            </div>
+            <div class="field">
+              <label for="jualHarga">Harga Jual (Rp)</label>
+              <input type="number" id="jualHarga" inputmode="numeric" min="0" step="1" placeholder="12000" required />
+            </div>
+          </div>
+
+          <div id="profitPreview" class="profit-preview">
+            <span>Estimasi Keuntungan</span>
+            <span id="profitPreviewVal">Rp 0</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Simpan Penjualan</button>
+        </form>
+      </div>
+
+      <!-- Tab 2: Kelola Modal, Ambil Laba & Pindah Saldo -->
+      <div id="panel-modal" class="card hidden">
+        <h2 style="margin:0 0 10px;font-size:1.02rem;">Kelola Modal, Keuntungan &amp; Pindah Saldo</h2>
+
+        <div class="action-pills">
+          <button type="button" class="pill active" data-action-type="tambah_modal">+ Tambah Modal</button>
+          <button type="button" class="pill" data-action-type="tarik_modal">- Tarik Modal</button>
+          <button type="button" class="pill" data-action-type="tarik_laba">Ambil Untung</button>
+          <button type="button" class="pill" data-action-type="pindah_saldo">Pindah Saldo</button>
+        </div>
+
+        <div id="modalHelper" class="alert alert-info">
+          Menambah saldo modal sekaligus menambah catatan <strong>Total Modal Ditanam</strong> (tidak dihitung sebagai keuntungan).
+        </div>
+
+        <form id="formModal">
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="modalDate">Tanggal</label>
+              <input type="date" id="modalDate" required />
+            </div>
+            <div class="field" id="wrapSource">
+              <label for="modalSource" id="labelSource">Dari Dompet</label>
+              <select id="modalSource">
+                <option value="bca">BCA</option>
+                <option value="pulsa">Agen Pulsa</option>
+                <option value="tunai">Kas Tunai (Laci)</option>
+              </select>
+            </div>
+            <div class="field hidden" id="wrapTarget">
+              <label for="modalTarget" id="labelTarget">Ke Dompet</label>
+              <select id="modalTarget">
+                <option value="pulsa">Agen Pulsa</option>
+                <option value="bca">BCA</option>
+                <option value="tunai">Kas Tunai (Laci)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="modalAmount">Nominal (Rp)</label>
+              <input type="number" id="modalAmount" inputmode="numeric" min="1" step="1" placeholder="500000" required />
+            </div>
+            <div class="field hidden" id="wrapFee">
+              <label for="modalFee">Biaya Admin (Rp, opsional)</label>
+              <input type="number" id="modalFee" inputmode="numeric" min="0" step="1" value="0" />
+              <div class="hint">Jika ada biaya admin top-up/transfer, otomatis mengurangi laba bersih.</div>
+            </div>
+            <div class="field">
+              <label for="modalNote">Keterangan</label>
+              <input type="text" id="modalNote" placeholder="Contoh: Modal awal BCA / Top up pulsa" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-bca btn-block" id="btnSubmitModal" style="margin-top:12px;">
+            Simpan Tambah Modal
+          </button>
+        </form>
+      </div>
+
+      <!-- Tab 3: Riwayat -->
+      <div id="panel-riwayat" class="card hidden">
+        <h2 style="margin:0 0 10px;font-size:1.02rem;">Riwayat Transaksi</h2>
+
+        <div class="filter-row">
+          <div class="field">
+            <label for="filterSearch">Cari Keterangan</label>
+            <input type="search" id="filterSearch" placeholder="Ketik nama produk/catatan..." />
+          </div>
+          <div class="field">
+            <label for="filterType">Jenis</label>
+            <select id="filterType">
+              <option value="all">Semua Jenis</option>
+              <option value="jual">Penjualan</option>
+              <option value="tambah_modal">Tambah Modal</option>
+              <option value="tarik_modal">Tarik Modal</option>
+              <option value="tarik_laba">Ambil Untung</option>
+              <option value="pindah_saldo">Pindah Saldo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterMonth">Bulan</label>
+            <input type="month" id="filterMonth" />
+          </div>
+        </div>
+
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--muted);margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="showVoided" /> Tampilkan transaksi dibatalkan (VOID)
+        </label>
+
+        <div class="mini-summary" id="filterSummary">
+          <span>Data: 0</span>
+        </div>
+
+        <div id="txList"></div>
+      </div>
+
+      <!-- Tab 4: Backup & Pengaturan -->
+      <div id="panel-pengaturan" class="card hidden">
+        <h2 style="margin:0 0 10px;font-size:1.02rem;">Backup &amp; Ekspor Data</h2>
+        <p class="hint" style="margin:0 0 12px;">
+          Selalu simpan backup JSON secara berkala sebelum mengganti hosting atau memperbarui file aplikasi.
+        </p>
+
+        <div class="form-grid cols-2" style="margin-bottom:16px;">
+          <button type="button" class="btn btn-primary" id="btnExportJson">Download Backup JSON</button>
+          <button type="button" class="btn btn-outline" id="btnExportCsv">Ekspor CSV (Excel)</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;">
+          <h3 style="margin:0 0 8px;font-size:0.95rem;">Pulihkan / Impor Backup JSON</h3>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="importMode">Mode Impor</label>
+              <select id="importMode">
+                <option value="merge">Gabungkan dengan data saat ini</option>
+                <option value="replace">Ganti semua data saat ini</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="importFile">Pilih File .json</label>
+              <input type="file" id="importFile" accept=".json,application/json" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      push,
+      set,
+      update,
+      remove
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    // =========================================================================
+    // 1. TEMPEL KONFIGURASI FIREBASE BARUMU DI SINI (Project Settings > Your apps)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCp02Pe0kgGqoWjFxZ8fbswGGszRDnoUgQ",
+      authDomain: "rdf21-a5810.firebaseapp.com",
+      databaseURL: "https://rdf21-a5810-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "rdf21-a5810",
+      storageBucket: "rdf21-a5810.firebasestorage.app",
+      messagingSenderId: "625113006082",
+      appId: "1:625113006082:web:5339cc47ea67c6239b271b"
+    };
+
+    const WALLET_LABELS = {
+      pulsa: "Agen Pulsa",
+      bca: "BCA",
+      tunai: "Kas Tunai"
+    };
+
+    const TYPE_LABELS = {
+      jual: "Penjualan",
+      tambah_modal: "Tambah Modal",
+      tarik_modal: "Tarik Modal",
+      tarik_laba: "Ambil Untung",
+      pindah_saldo: "Pindah Saldo"
+    };
+
+    const HELPER_TEXT = {
+      tambah_modal: "Menambah saldo dompet sekaligus menambah catatan <strong>Total Modal Ditanam</strong> (tidak dihitung sebagai keuntungan).",
+      tarik_modal: "Mengurangi saldo dompet dan mengurangi <strong>Total Modal Ditanam</strong> (pengambilan modal pokok, bukan ambil keuntungan).",
+      tarik_laba: "Mengambil <strong>Keuntungan</strong> dari dompet terpilih. <strong>Total Modal Ditanam</strong> tetap utuh.",
+      pindah_saldo: "Memindahkan dana antar dompet (misal top-up Agen Pulsa dari BCA atau setor Kas Tunai ke BCA)."
+    };
+
+    const SUBMIT_LABELS = {
+      tambah_modal: "Simpan Tambah Modal",
+      tarik_modal: "Simpan Tarik Modal",
+      tarik_laba: "Simpan Ambil Untung",
+      pindah_saldo: "Simpan Pindah Saldo"
+    };
+
+    // Helper functions
+    const $ = (id) => document.getElementById(id);
+    const todayLocal = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const formatRp = (n) => {
+      const v = Math.round(Number(n) || 0);
+      return (v < 0 ? "-Rp " : "Rp ") + Math.abs(v).toLocaleString("id-ID");
+    };
+    const esc = (s) =>
+      String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    const showToast = (msg) => {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+    };
+
+    // Set default date inputs to local date
+    $("jualDate").value = todayLocal();
+    $("modalDate").value = todayLocal();
+
+    // State
+    let auth, db;
+    let currentUser = null;
+    let unsubscribeTx = null;
+    let transactions = []; // [{ id, ...data }]
+    let summary = null;
+    let currentModalAction = "tambah_modal";
+
+    const isConfigured =
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.includes("GANTI_") &&
+      firebaseConfig.databaseURL &&
+      !firebaseConfig.databaseURL.includes("GANTI_");
+
+    if (!isConfigured) {
+      $("configWarning").classList.remove("hidden");
+      $("statusLine").textContent = "Menunggu konfigurasi Firebase";
+    } else {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getDatabase(app);
+
+      onAuthStateChanged(auth, (user) => {
+        if (unsubscribeTx) {
+          unsubscribeTx();
+          unsubscribeTx = null;
+        }
+        currentUser = user;
+        if (user) {
+          $("authSection").classList.add("hidden");
+          $("appSection").classList.remove("hidden");
+          $("userBar").classList.remove("hidden");
+          $("userEmail").textContent = user.email || "";
+          $("statusLine").textContent = "Tersinkronisasi ke Firebase";
+
+          const txRef = ref(db, `users/${user.uid}/transactions`);
+          unsubscribeTx = onValue(
+            txRef,
+            (snap) => {
+              const raw = snap.val() || {};
+              transactions = Object.entries(raw)
+                .map(([id, val]) => ({ id, ...val }))
+                .sort((a, b) => {
+                  const cmpDate = String(b.date || "").localeCompare(String(a.date || ""));
+                  if (cmpDate !== 0) return cmpDate;
+                  return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+                });
+              renderAll();
+            },
+            (err) => {
+              $("statusLine").textContent = "Gagal membaca data";
+              alert("Gagal membaca Firebase: " + err.message + "\nPastikan Security Rules sudah diset untuk users/$uid.");
+            }
+          );
+        } else {
+          transactions = [];
+          $("appSection").classList.add("hidden");
+          $("userBar").classList.add("hidden");
+          $("authSection").classList.remove("hidden");
+          $("statusLine").textContent = "Silakan masuk untuk mengakses data";
+        }
+      });
+    }
+
+    // Auth UI (Login saja)
+    $("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) return;
+      const email = $("authEmail").value.trim();
+      const pass = $("authPassword").value;
+      $("authError").classList.add("hidden");
+      $("authSubmitBtn").disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        $("authForm").reset();
+      } catch (err) {
+        const msgMap = {
+          "auth/invalid-credential": "Email atau password salah.",
+          "auth/invalid-email": "Format email tidak valid.",
+          "auth/too-many-requests": "Terlalu banyak percobaan gagal. Coba lagi beberapa saat.",
+          "auth/operation-not-allowed": "Login Email/Password belum diaktifkan di Firebase Console.",
+          "auth/unauthorized-domain": "Domain ini belum terdaftar di Authorized domains Firebase Authentication."
+        };
+        $("authError").textContent = msgMap[err.code] || err.message;
+        $("authError").classList.remove("hidden");
+      } finally {
+        $("authSubmitBtn").disabled = false;
+      }
+    });
+    $("btnLogoutTop").addEventListener("click", () => signOut(auth));
+
+    // Tab Navigation
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["jual", "modal", "riwayat", "pengaturan"].forEach((t) => {
+          $("panel-" + t).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
+
+    // Live Profit Preview
+    function updateProfitPreview() {
+      const m = Number($("jualModal").value) || 0;
+      const j = Number($("jualHarga").value) || 0;
+      const p = j - m;
+      const box = $("profitPreview");
+      $("profitPreviewVal").textContent = formatRp(p);
+      box.classList.remove("pos", "neg");
+      if (p > 0) box.classList.add("pos");
+      if (p < 0) box.classList.add("neg");
+    }
+    $("jualModal").addEventListener("input", updateProfitPreview);
+    $("jualHarga").addEventListener("input", updateProfitPreview);
+
+    // Modal Action Pill Switch
+    function syncModalActionUI() {
+      const t = currentModalAction;
+      $("modalHelper").innerHTML = HELPER_TEXT[t];
+      $("btnSubmitModal").textContent = SUBMIT_LABELS[t];
+
+      if (t === "tambah_modal") {
+        $("wrapSource").classList.add("hidden");
+        $("wrapTarget").classList.remove("hidden");
+        $("labelTarget").textContent = "Modal Masuk Ke Dompet";
+        $("wrapFee").classList.add("hidden");
+      } else if (t === "tarik_modal" || t === "tarik_laba") {
+        $("wrapSource").classList.remove("hidden");
+        $("labelSource").textContent = t === "tarik_laba" ? "Ambil Untung Dari Dompet" : "Tarik Modal Dari Dompet";
+        $("wrapTarget").classList.add("hidden");
+        $("wrapFee").classList.add("hidden");
+      } else {
+        $("wrapSource").classList.remove("hidden");
+        $("labelSource").textContent = "Dari Dompet";
+        $("wrapTarget").classList.remove("hidden");
+        $("labelTarget").textContent = "Ke Dompet";
+        $("wrapFee").classList.remove("hidden");
+      }
+    }
+    document.querySelectorAll(".pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentModalAction = pill.dataset.actionType;
+        syncModalActionUI();
+      });
+    });
+    syncModalActionUI();
+
+    // Ledger Calculation (single source of truth)
+    function computeSummary(list) {
+      const wallets = { pulsa: 0, bca: 0, tunai: 0 };
+      let modalDitanam = 0;
+      let labaKotor = 0;
+      let totalAdmin = 0;
+      let labaDiambil = 0;
+
+      for (const tx of list) {
+        if (tx.voided) continue;
+        if (tx.type === "jual") {
+          const hm = Number(tx.hargaModal) || 0;
+          const hj = Number(tx.hargaJual) || 0;
+          wallets[tx.source] = (wallets[tx.source] || 0) - hm;
+          wallets[tx.target] = (wallets[tx.target] || 0) + hj;
+          labaKotor += hj - hm;
+        } else if (tx.type === "tambah_modal") {
+          const amt = Number(tx.amount) || 0;
+          wallets[tx.target] = (wallets[tx.target] || 0) + amt;
+          modalDitanam += amt;
+        } else if (tx.type === "tarik_modal") {
+          const amt = Number(tx.amount) || 0;
+          wallets[tx.source] = (wallets[tx.source] || 0) - amt;
+          modalDitanam -= amt;
+        } else if (tx.type === "tarik_laba") {
+          const amt = Number(tx.amount) || 0;
+          wallets[tx.source] = (wallets[tx.source] || 0) - amt;
+          labaDiambil += amt;
+        } else if (tx.type === "pindah_saldo") {
+          const amt = Number(tx.amount) || 0;
+          const fee = Number(tx.fee) || 0;
+          wallets[tx.source] = (wallets[tx.source] || 0) - (amt + fee);
+          wallets[tx.target] = (wallets[tx.target] || 0) + amt;
+          totalAdmin += fee;
+        }
+      }
+
+      const labaTersedia = labaKotor - totalAdmin - labaDiambil;
+      const totalAset = wallets.pulsa + wallets.bca + wallets.tunai;
+      const totalHak = modalDitanam + labaTersedia;
+      return {
+        wallets,
+        modalDitanam,
+        labaKotor,
+        totalAdmin,
+        labaDiambil,
+        labaTersedia,
+        totalAset,
+        totalHak,
+        selisih: totalAset - totalHak
+      };
+    }
+
+    function renderAll() {
+      summary = computeSummary(transactions);
+      $("statPulsa").textContent = formatRp(summary.wallets.pulsa);
+      $("statBca").textContent = formatRp(summary.wallets.bca);
+      $("statTunai").textContent = formatRp(summary.wallets.tunai);
+      $("statModal").textContent = formatRp(summary.modalDitanam);
+      $("statLabaTersedia").textContent = formatRp(summary.labaTersedia);
+      $("statLabaDiambil").textContent = formatRp(summary.labaDiambil);
+
+      const bar = $("balanceCheck");
+      $("balanceLeft").textContent = `Total Aset Fisik: ${formatRp(summary.totalAset)}`;
+      if (Math.round(summary.selisih) === 0) {
+        bar.classList.remove("warn");
+        $("balanceRight").textContent = `Modal + Laba: ${formatRp(summary.totalHak)} • Seimbang`;
+      } else {
+        bar.classList.add("warn");
+        $("balanceRight").textContent = `Selisih: ${formatRp(summary.selisih)}`;
+      }
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const q = $("filterSearch").value.trim().toLowerCase();
+      const typeF = $("filterType").value;
+      const monthF = $("filterMonth").value;
+      const showVoid = $("showVoided").checked;
+
+      const filtered = transactions.filter((tx) => {
+        if (!showVoid && tx.voided) return false;
+        if (typeF !== "all" && tx.type !== typeF) return false;
+        if (monthF && !String(tx.date || "").startsWith(monthF)) return false;
+        if (q && !String(tx.note || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      let omset = 0;
+      let modalKeluar = 0;
+      let profitSum = 0;
+      let labaOut = 0;
+      for (const tx of filtered) {
+        if (tx.voided) continue;
+        if (tx.type === "jual") {
+          const hm = Number(tx.hargaModal) || 0;
+          const hj = Number(tx.hargaJual) || 0;
+          modalKeluar += hm;
+          omset += hj;
+          profitSum += hj - hm;
+        } else if (tx.type === "tarik_laba") {
+          labaOut += Number(tx.amount) || 0;
+        } else if (tx.type === "pindah_saldo") {
+          profitSum -= Number(tx.fee) || 0;
+        }
+      }
+      const aktifCount = filtered.filter((x) => !x.voided).length;
+      $("filterSummary").innerHTML = `
+        <span><strong>${aktifCount}</strong> transaksi aktif</span>
+        <span>Omset: <strong>${formatRp(omset)}</strong></span>
+        <span>Modal Terpakai: <strong>${formatRp(modalKeluar)}</strong></span>
+        <span>Laba Bersih: <strong class="${profitSum >= 0 ? "text-pos" : "text-neg"}">${formatRp(profitSum)}</strong></span>
+        <span>Untung Diambil: <strong>${formatRp(labaOut)}</strong></span>
+      `;
+
+      const container = $("txList");
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="hint" style="text-align:center;padding:20px 0;">Belum ada transaksi yang sesuai filter.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((tx) => {
+          const badgeClass = `b-${esc(tx.type)}`;
+          const badgeText = TYPE_LABELS[tx.type] || tx.type;
+          const voidBadge = tx.voided ? `<span class="badge b-void">Batal</span>` : "";
+          let route = "";
+          let mainVal = "";
+          let subVal = "";
+
+          if (tx.type === "jual") {
+            const hm = Number(tx.hargaModal) || 0;
+            const hj = Number(tx.hargaJual) || 0;
+            const p = hj - hm;
+            route = `${WALLET_LABELS[tx.source] || tx.source} → ${WALLET_LABELS[tx.target] || tx.target}`;
+            mainVal = `<div class="${p >= 0 ? "text-pos" : "text-neg"}">${p >= 0 ? "+" : ""}${formatRp(p)}</div>`;
+            subVal = `<div class="tx-meta">Modal ${formatRp(hm)} • Jual ${formatRp(hj)}</div>`;
+          } else if (tx.type === "tambah_modal") {
+            route = `Masuk ke ${WALLET_LABELS[tx.target] || tx.target}`;
+            mainVal = `<div style="font-weight:700;color:#166534;">+${formatRp(tx.amount)}</div>`;
+          } else if (tx.type === "tarik_modal") {
+            route = `Keluar dari ${WALLET_LABELS[tx.source] || tx.source}`;
+            mainVal = `<div style="font-weight:700;color:#92400e;">-${formatRp(tx.amount)}</div>`;
+          } else if (tx.type === "tarik_laba") {
+            route = `Dari ${WALLET_LABELS[tx.source] || tx.source}`;
+            mainVal = `<div class="text-pos">-${formatRp(tx.amount)}</div>`;
+            subVal = `<div class="tx-meta">Ambil Keuntungan</div>`;
+          } else if (tx.type === "pindah_saldo") {
+            const fee = Number(tx.fee) || 0;
+            route = `${WALLET_LABELS[tx.source] || tx.source} → ${WALLET_LABELS[tx.target] || tx.target}`;
+            mainVal = `<div style="font-weight:700;color:#5b21b6;">${formatRp(tx.amount)}</div>`;
+            if (fee > 0) subVal = `<div class="tx-meta">Admin ${formatRp(fee)}</div>`;
+          }
+
+          const actionBtns = tx.voided
+            ? `<button type="button" class="btn btn-outline btn-sm" data-action="restore" data-id="${esc(tx.id)}">Pulihkan</button>
+               <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${esc(tx.id)}">Hapus</button>`
+            : `<button type="button" class="btn btn-outline btn-sm" data-action="void" data-id="${esc(tx.id)}">Batalkan</button>`;
+
+          return `
+            <div class="tx-item ${tx.voided ? "voided" : ""}">
+              <div class="tx-left">
+                <div><span class="badge ${badgeClass}">${esc(badgeText)}</span>${voidBadge}<strong>${esc(tx.note || "-")}</strong></div>
+                <div class="tx-meta">${esc(tx.date || "")} • ${esc(route)}</div>
+              </div>
+              <div class="tx-right">
+                ${mainVal}
+                ${subVal}
+                <div class="tx-actions">${actionBtns}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    ["filterSearch", "filterType", "filterMonth", "showVoided"].forEach((id) => {
+      $(id).addEventListener("input", renderHistory);
+      $(id).addEventListener("change", renderHistory);
+    });
+
+    // Save Penjualan
+    $("formJual").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+
+      const date = $("jualDate").value;
+      const note = $("jualNote").value.trim();
+      const source = $("jualSource").value;
+      const target = $("jualTarget").value;
+      const hargaModal = Number($("jualModal").value);
+      const hargaJual = Number($("jualHarga").value);
+
+      if (!date || !note || hargaModal < 0 || hargaJual < 0) {
+        alert("Periksa kembali tanggal, keterangan, dan nominal.");
+        return;
+      }
+      if (summary && hargaModal > summary.wallets[source]) {
+        const ok = confirm(`Saldo ${WALLET_LABELS[source]} saat ini (${formatRp(summary.wallets[source])}) lebih kecil dari harga modal (${formatRp(hargaModal)}). Tetap simpan?`);
+        if (!ok) return;
+      }
+      if (hargaJual < hargaModal) {
+        const ok = confirm(`Transaksi ini rugi ${formatRp(hargaJual - hargaModal)}. Tetap simpan?`);
+        if (!ok) return;
+      }
+
+      const payload = {
+        type: "jual",
+        date,
+        note,
+        source,
+        target,
+        hargaModal,
+        hargaJual,
+        profit: hargaJual - hargaModal,
+        voided: false,
+        createdAt: Date.now()
+      };
+
+      try {
+        await push(ref(db, `users/${currentUser.uid}/transactions`), payload);
+        $("jualNote").value = "";
+        $("jualModal").value = "";
+        $("jualHarga").value = "";
+        updateProfitPreview();
+        showToast("Transaksi penjualan disimpan");
+      } catch (err) {
+        alert("Gagal menyimpan: " + err.message);
+      }
+    });
+
+    // Save Modal / Ambil Untung / Pindah Saldo
+    $("formModal").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+
+      const type = currentModalAction;
+      const date = $("modalDate").value;
+      const note = $("modalNote").value.trim();
+      const source = $("modalSource").value;
+      const target = $("modalTarget").value;
+      const amount = Number($("modalAmount").value);
+      const fee = type === "pindah_saldo" ? Number($("modalFee").value) || 0 : 0;
+
+      if (!date || !note || amount <= 0 || fee < 0) {
+        alert("Periksa tanggal, keterangan, dan nominal (> 0).");
+        return;
+      }
+      if (type === "pindah_saldo" && source === target) {
+        alert("Dompet asal dan tujuan tidak boleh sama.");
+        return;
+      }
+      if (summary) {
+        if ((type === "tarik_modal" || type === "tarik_laba" || type === "pindah_saldo") && amount + fee > summary.wallets[source]) {
+          const ok = confirm(`Saldo ${WALLET_LABELS[source]} saat ini (${formatRp(summary.wallets[source])}) kurang dari ${formatRp(amount + fee)}. Tetap simpan?`);
+          if (!ok) return;
+        }
+        if (type === "tarik_modal" && amount > summary.modalDitanam) {
+          const ok = confirm(`Jumlah tarik modal melebihi Total Modal Ditanam (${formatRp(summary.modalDitanam)}). Tetap simpan?`);
+          if (!ok) return;
+        }
+        if (type === "tarik_laba" && amount > summary.labaTersedia) {
+          const ok = confirm(`Jumlah ambil untung melebihi Keuntungan Siap Diambil (${formatRp(summary.labaTersedia)}). Tetap simpan?`);
+          if (!ok) return;
+        }
+      }
+
+      const payload = {
+        type,
+        date,
+        note,
+        amount,
+        voided: false,
+        createdAt: Date.now()
+      };
+      if (type === "tambah_modal") payload.target = target;
+      if (type === "tarik_modal" || type === "tarik_laba") payload.source = source;
+      if (type === "pindah_saldo") {
+        payload.source = source;
+        payload.target = target;
+        payload.fee = fee;
+      }
+
+      try {
+        await push(ref(db, `users/${currentUser.uid}/transactions`), payload);
+        $("modalAmount").value = "";
+        $("modalFee").value = "0";
+        $("modalNote").value = "";
+        showToast(`${TYPE_LABELS[type]} disimpan`);
+      } catch (err) {
+        alert("Gagal menyimpan: " + err.message);
+      }
+    });
+
+    // Transaction Actions (Event Delegation)
+    $("txList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn || !currentUser || !db) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const itemRef = ref(db, `users/${currentUser.uid}/transactions/${id}`);
+
+      try {
+        if (action === "void") {
+          if (!confirm("Batalkan transaksi ini? Saldo akan otomatis disesuaikan.")) return;
+          await update(itemRef, { voided: true });
+          showToast("Transaksi dibatalkan");
+        } else if (action === "restore") {
+          await update(itemRef, { voided: false });
+          showToast("Transaksi dipulihkan");
+        } else if (action === "delete") {
+          if (!confirm("Hapus permanen transaksi ini dari Firebase?")) return;
+          await remove(itemRef);
+          showToast("Transaksi dihapus permanen");
+        }
+      } catch (err) {
+        alert("Gagal memperbarui transaksi: " + err.message);
+      }
+    });
+
+    // Export JSON
+    $("btnExportJson").addEventListener("click", () => {
+      const dataObj = {};
+      for (const tx of transactions) {
+        const { id, ...rest } = tx;
+        dataObj[id] = rest;
+      }
+      const blob = new Blob(
+        [JSON.stringify({ app: "PembukuanPulsaBCA", version: 1, exportedAt: new Date().toISOString(), transactions: dataObj }, null, 2)],
+        { type: "application/json" }
+      );
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-pembukuan-${todayLocal()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Backup JSON diunduh");
+    });
+
+    // Export CSV (Excel)
+    $("btnExportCsv").addEventListener("click", () => {
+      const safeCell = (v) => {
+        let s = String(v ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const rows = [["Tanggal", "Jenis", "Status", "Keterangan", "Dari", "Ke", "Harga Modal", "Harga Jual", "Untung", "Nominal", "Biaya Admin"]];
+      for (const tx of transactions) {
+        rows.push([
+          safeCell(tx.date),
+          safeCell(TYPE_LABELS[tx.type] || tx.type),
+          safeCell(tx.voided ? "BATAL" : "AKTIF"),
+          safeCell(tx.note),
+          safeCell(WALLET_LABELS[tx.source] || ""),
+          safeCell(WALLET_LABELS[tx.target] || ""),
+          tx.type === "jual" ? Number(tx.hargaModal) || 0 : "",
+          tx.type === "jual" ? Number(tx.hargaJual) || 0 : "",
+          tx.type === "jual" ? (Number(tx.hargaJual) || 0) - (Number(tx.hargaModal) || 0) : "",
+          tx.type !== "jual" ? Number(tx.amount) || 0 : "",
+          tx.type === "pindah_saldo" ? Number(tx.fee) || 0 : ""
+        ]);
+      }
+      const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `laporan-pembukuan-${todayLocal()}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("CSV berhasil diekspor");
+    });
+
+    // Import JSON
+    $("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || !currentUser || !db) return;
+
+      try {
+        const parsed = JSON.parse(await file.text());
+        const rawTx = parsed.transactions;
+        if (!rawTx || typeof rawTx !== "object") {
+          alert("Format JSON tidak valid (tidak ditemukan objek 'transactions').");
+          return;
+        }
+        const allowed = new Set(Object.keys(TYPE_LABELS));
+        const cleaned = {};
+        let count = 0;
+        for (const [k, v] of Object.entries(rawTx)) {
+          if (!v || !allowed.has(v.type) || typeof v.date !== "string") continue;
+          const safeKey = String(k).replace(/[.#$[\]/]/g, "_");
+          cleaned[safeKey] = {
+            ...v,
+            createdAt: Number(v.createdAt) || Date.now(),
+            voided: Boolean(v.voided)
+          };
+          count++;
+        }
+        if (count === 0) {
+          alert("Tidak ada transaksi valid di dalam file.");
+          return;
+        }
+        const mode = $("importMode").value;
+        const ok = confirm(
+          mode === "replace"
+            ? `GANTI SEMUA data di Firebase dengan ${count} transaksi dari file?`
+            : `Gabungkan ${count} transaksi dari file ke data saat ini?`
+        );
+        if (!ok) return;
+
+        const baseRef = ref(db, `users/${currentUser.uid}/transactions`);
+        if (mode === "replace") {
+          await set(baseRef, cleaned);
+        } else {
+          await update(baseRef, cleaned);
+        }
+        showToast(`${count} transaksi berhasil diimpor`);
+      } catch (err) {
+        alert("Gagal mengimpor JSON: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
