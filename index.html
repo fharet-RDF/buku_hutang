@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>BukuKupon 4GL — Sistem Konsumen, Kupon & History</title>
+  <title>BukuKupon 4GL v2 — Kupon Kwitansi, Bonggol & History</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -491,7 +491,7 @@
     .coupon-preview-scroll {
       overflow-x: auto;
       background: #cbd5e1;
-      padding: 16px;
+      padding: 14px;
       border-radius: 8px;
       border: 1px solid #94a3b8;
     }
@@ -502,51 +502,195 @@
       padding: 4mm;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0;
+      gap: 1.8mm;
       color: #000;
       position: relative;
+      box-sizing: border-box;
     }
-    .coupon-page.size-a4 { width: 210mm; min-height: 297mm; }
-    .coupon-page.size-f4 { width: 215mm; min-height: 330mm; }
+    .coupon-page.size-a4 { width: 210mm; min-height: 295mm; height: 295mm; }
+    .coupon-page.size-f4 { width: 215mm; min-height: 328mm; height: 328mm; }
     .coupon-page.per-8 { grid-template-rows: repeat(4, 1fr); }
     .coupon-page.per-10 { grid-template-rows: repeat(5, 1fr); }
     .coupon-page.per-12 { grid-template-rows: repeat(6, 1fr); }
 
-    .coupon-page.size-a4.per-8 { height: 295mm; }
-    .coupon-page.size-a4.per-10 { height: 295mm; }
-    .coupon-page.size-a4.per-12 { height: 295mm; }
-    .coupon-page.size-f4.per-8 { height: 328mm; }
-    .coupon-page.size-f4.per-10 { height: 328mm; }
-    .coupon-page.size-f4.per-12 { height: 328mm; }
-
     .coupon-card {
       position: relative;
       overflow: hidden;
-      padding: 3.5mm 4.5mm 2.8mm 5.5mm;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      flex-direction: row;
+      align-items: stretch;
       background: #fff;
       break-inside: avoid;
       page-break-inside: avoid;
+      padding: 0;
+      box-sizing: border-box;
     }
-    .coupon-page.with-cutlines .coupon-card {
+    .coupon-card.stub-right {
+      flex-direction: row-reverse;
+    }
+    .coupon-card.with-frame {
+      border: 0.75pt solid #1e293b;
+      border-radius: 1.2mm;
+    }
+    .coupon-page.with-cutlines .coupon-card:not(.with-frame) {
       border: 0.6pt dashed #64748b;
+    }
+    .coupon-page.with-cutlines .coupon-card.with-frame {
+      outline: 0.45pt dashed #94a3b8;
+      outline-offset: 0.65mm;
     }
     .coupon-card.blank-slot {
       background: #fff;
       visibility: hidden;
+      border: none !important;
+      outline: none !important;
+    }
+
+    /* POTONGAN KECIL / BONGGOL (STUB ALA KWITANSI) */
+    .coupon-stub {
+      flex: 0 0 20.5mm;
+      width: 20.5mm;
+      position: relative;
+      z-index: 4;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.2mm 1.5mm 1.8mm;
+      background: #f8fafc;
+      border-right: 0.8pt dashed #475569;
+      text-align: center;
+      font-family: var(--font-mono);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .coupon-card.stub-right .coupon-stub {
+      border-right: none;
+      border-left: 0.8pt dashed #475569;
+    }
+    .coupon-card.bw-mode .coupon-stub {
+      background: #fff;
+      border-color: #000;
+    }
+    .stub-scissor {
+      position: absolute;
+      top: 0.6mm;
+      right: -2.1mm;
+      font-size: 7pt;
+      line-height: 1;
+      color: #475569;
+      background: #fff;
+      padding: 0 0.25mm;
+      transform: rotate(90deg);
+      z-index: 6;
+      pointer-events: none;
+    }
+    .coupon-card.stub-right .stub-scissor {
+      right: auto;
+      left: -2.1mm;
+    }
+    .stub-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35mm;
+    }
+    .stub-label {
+      font-family: var(--font-sans);
+      font-size: 5.2pt;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: #334155;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .stub-rev-num {
+      font-family: var(--font-mono);
+      font-size: 16pt;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.05;
+      letter-spacing: -0.3px;
+    }
+    .stub-rev-num.is-last {
+      color: #b91c1c;
+    }
+    .coupon-card.bw-mode .stub-rev-num.is-last {
+      color: #000;
+    }
+    .stub-subtag {
+      font-family: var(--font-sans);
+      font-size: 4.7pt;
+      color: #475569;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .stub-divider {
+      width: 100%;
+      border-top: 0.5pt solid #cbd5e1;
+      margin: 0.7mm 0;
+    }
+    .stub-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5mm;
+      text-align: left;
+      font-size: 5.5pt;
+      line-height: 1.12;
+      color: #1e293b;
+      word-break: break-all;
+    }
+    .stub-meta-row {
+      display: flex;
+      flex-direction: column;
+    }
+    .stub-meta-key {
+      font-family: var(--font-sans);
+      font-size: 4.3pt;
+      color: #64748b;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .stub-meta-val {
+      font-weight: 700;
+      color: #000;
+      font-size: 5.7pt;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stub-sign {
+      margin-top: auto;
+      padding-top: 1.6mm;
+      border-top: 0.45pt dotted #94a3b8;
+      font-family: var(--font-sans);
+      font-size: 4.5pt;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    /* KUPON UTAMA */
+    .coupon-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      padding: 2.8mm 3.5mm 2.2mm 3.2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .coupon-watermark {
       position: absolute;
-      inset: 0;
+      top: 0; left: 0; right: 0; bottom: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-around;
-      opacity: 0.16;
+      opacity: 0.14;
       user-select: none;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -554,16 +698,16 @@
     .coupon-wm-line {
       white-space: nowrap;
       font-family: var(--font-sans);
-      font-size: 8.5px;
+      font-size: 7.5px;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: #475569;
       line-height: 1;
       text-transform: uppercase;
     }
     .coupon-card.bw-mode .coupon-wm-line {
       color: #64748b;
-      opacity: 0.7;
+      opacity: 0.65;
     }
     .coupon-body {
       position: relative;
@@ -572,84 +716,96 @@
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
+      width: 100%;
     }
     .coupon-rows {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
       margin: 0;
       padding: 0;
     }
     .coupon-rows td {
-      padding: 0.9mm 0;
+      padding: 0.65mm 0;
       border: none;
       background: transparent;
       vertical-align: top;
-      line-height: 1.22;
+      line-height: 1.2;
       color: #111827;
     }
     .coupon-rows tr:hover td { background: transparent; }
     .c-label {
-      width: 22mm;
+      width: 17.5mm;
       font-family: var(--font-serif);
       font-style: italic;
       text-decoration: underline;
-      font-size: 9.5pt;
+      font-size: 8.6pt;
       font-weight: 600;
       color: #1e293b;
       white-space: nowrap;
     }
     .c-colon {
-      width: 3.5mm;
+      width: 2.8mm;
       font-family: var(--font-mono);
-      font-size: 9.5pt;
+      font-size: 8.6pt;
       text-align: center;
       font-weight: 700;
     }
     .c-val {
       font-family: var(--font-mono);
-      font-size: 10pt;
+      font-size: 8.8pt;
       font-weight: 700;
       color: #000;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.1px;
       word-break: break-word;
     }
     .c-val.subline {
-      font-size: 8.8pt;
+      font-size: 7.5pt;
       font-weight: 600;
-      margin-top: 0.4mm;
+      margin-top: 0.3mm;
     }
     .c-val.nominal {
-      font-size: 13.5pt;
+      font-size: 12pt;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
     }
     .c-val.no-kp {
-      font-size: 11.2pt;
+      font-size: 9.6pt;
       font-weight: 800;
+      white-space: nowrap;
+    }
+    .c-val.no-faktur-right {
+      font-size: 9.6pt;
+      font-weight: 900;
+      text-align: right;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+      padding-left: 1mm;
     }
     .coupon-stamp-area {
       position: absolute;
-      right: 1mm;
-      bottom: 6.2mm;
+      right: 3.5mm;
+      bottom: 5.2mm;
       z-index: 3;
-      text-align: center;
-      width: 28mm;
+      text-align: right;
+      width: 23mm;
       pointer-events: none;
     }
     .coupon-hormat {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 7.5pt;
+      font-size: 6.8pt;
       color: #1e3a8a;
-      margin-bottom: 0.6mm;
+      margin-bottom: 0.45mm;
       line-height: 1;
+      text-align: right;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
     .coupon-stamp-svg {
-      width: 11.5mm;
-      height: 11.5mm;
-      margin: 0 auto;
+      width: 9.5mm;
+      height: 9.5mm;
+      margin: 0 0 0 auto;
       display: block;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -661,29 +817,30 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 4px;
-      margin-top: 1.5mm;
+      margin-top: 1mm;
       padding-top: 0.5mm;
     }
     .c-item-code {
       font-family: var(--font-mono);
-      font-size: 8.6pt;
+      font-size: 7.3pt;
       font-weight: 700;
       color: #000;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 68%;
+      max-width: 58%;
       text-transform: uppercase;
     }
     .c-company-blue {
       font-family: var(--font-sans);
-      font-size: 6.8pt;
+      font-size: 5.7pt;
       font-weight: 800;
       color: #1e40af;
-      letter-spacing: 0.15px;
+      letter-spacing: 0.1px;
       text-align: right;
       white-space: nowrap;
       text-transform: uppercase;
+      margin-left: auto;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -699,45 +856,95 @@
     .coupon-card.bw-mode .coupon-stamp-svg .stamp-bg {
       fill: none !important;
     }
-    /* Compact adjustments for 10 and 12 per page */
-    .coupon-page.per-10 .coupon-card { padding: 2.5mm 4mm 2mm 4.8mm; }
-    .coupon-page.per-10 .coupon-rows td { padding: 0.55mm 0; }
-    .coupon-page.per-10 .c-label { font-size: 8.5pt; width: 19.5mm; }
-    .coupon-page.per-10 .c-val { font-size: 8.9pt; }
-    .coupon-page.per-10 .c-val.no-kp { font-size: 9.8pt; }
-    .coupon-page.per-10 .c-val.nominal { font-size: 11.8pt; }
-    .coupon-page.per-10 .coupon-stamp-svg { width: 9.5mm; height: 9.5mm; }
-    .coupon-page.per-10 .coupon-stamp-area { bottom: 5mm; }
-    .coupon-page.per-10 .c-item-code { font-size: 7.7pt; }
-    .coupon-page.per-10 .c-company-blue { font-size: 6.1pt; }
 
-    .coupon-page.per-12 .coupon-card { padding: 1.8mm 3.5mm 1.5mm 4.2mm; }
-    .coupon-page.per-12 .coupon-rows td { padding: 0.35mm 0; line-height: 1.12; }
-    .coupon-page.per-12 .c-label { font-size: 7.8pt; width: 18mm; }
-    .coupon-page.per-12 .c-colon { font-size: 7.8pt; width: 2.8mm; }
-    .coupon-page.per-12 .c-val { font-size: 8pt; }
-    .coupon-page.per-12 .c-val.subline { font-size: 7.2pt; }
-    .coupon-page.per-12 .c-val.no-kp { font-size: 8.8pt; }
-    .coupon-page.per-12 .c-val.nominal { font-size: 10.6pt; }
-    .coupon-page.per-12 .coupon-hormat { font-size: 6.5pt; }
-    .coupon-page.per-12 .coupon-stamp-svg { width: 8mm; height: 8mm; }
-    .coupon-page.per-12 .coupon-stamp-area { bottom: 4.2mm; right: 0.5mm; width: 24mm; }
-    .coupon-page.per-12 .c-item-code { font-size: 6.9pt; }
-    .coupon-page.per-12 .c-company-blue { font-size: 5.5pt; }
-    .coupon-page.per-12 .coupon-wm-line { font-size: 7px; }
+    /* UKURAN 8 PER HALAMAN (LEBIH LEGA) */
+    .coupon-page.per-8 .coupon-stub { flex: 0 0 22mm; width: 22mm; padding: 3mm 2mm 2.2mm; }
+    .coupon-page.per-8 .stub-rev-num { font-size: 19pt; }
+    .coupon-page.per-8 .stub-meta-val { font-size: 6.3pt; }
+    .coupon-page.per-8 .coupon-main { padding: 3.4mm 4mm 2.6mm 3.8mm; }
+    .coupon-page.per-8 .c-label { font-size: 9.2pt; width: 19mm; }
+    .coupon-page.per-8 .c-val { font-size: 9.5pt; }
+    .coupon-page.per-8 .c-val.no-kp,
+    .coupon-page.per-8 .c-val.no-faktur-right { font-size: 10.6pt; }
+    .coupon-page.per-8 .c-val.nominal { font-size: 13.5pt; }
+    .coupon-page.per-8 .coupon-stamp-svg { width: 11mm; height: 11mm; }
+    .coupon-page.per-8 .coupon-stamp-area { right: 4mm; bottom: 6mm; }
+    .coupon-page.per-8 .c-item-code { font-size: 8.2pt; }
+    .coupon-page.per-8 .c-company-blue { font-size: 6.3pt; }
+
+    /* UKURAN 12 PER HALAMAN (PADAT) */
+    .coupon-page.per-12 .coupon-stub { flex: 0 0 18.5mm; width: 18.5mm; padding: 1.5mm 1.2mm 1.2mm; }
+    .coupon-page.per-12 .stub-rev-num { font-size: 13.5pt; }
+    .coupon-page.per-12 .stub-label { font-size: 4.7pt; }
+    .coupon-page.per-12 .stub-subtag { font-size: 4.2pt; }
+    .coupon-page.per-12 .stub-divider { margin: 0.45mm 0; }
+    .coupon-page.per-12 .stub-meta { font-size: 4.8pt; gap: 0.3mm; }
+    .coupon-page.per-12 .stub-meta-val { font-size: 5pt; }
+    .coupon-page.per-12 .stub-sign { padding-top: 0.9mm; font-size: 4.1pt; }
+    .coupon-page.per-12 .coupon-main { padding: 1.8mm 3mm 1.4mm 2.8mm; }
+    .coupon-page.per-12 .coupon-rows td { padding: 0.3mm 0; line-height: 1.1; }
+    .coupon-page.per-12 .c-label { font-size: 7.4pt; width: 15.5mm; }
+    .coupon-page.per-12 .c-colon { font-size: 7.4pt; width: 2.3mm; }
+    .coupon-page.per-12 .c-val { font-size: 7.6pt; }
+    .coupon-page.per-12 .c-val.subline { font-size: 6.6pt; }
+    .coupon-page.per-12 .c-val.no-kp,
+    .coupon-page.per-12 .c-val.no-faktur-right { font-size: 8.3pt; }
+    .coupon-page.per-12 .c-val.nominal { font-size: 10.2pt; }
+    .coupon-page.per-12 .coupon-hormat { font-size: 5.9pt; }
+    .coupon-page.per-12 .coupon-stamp-svg { width: 7.4mm; height: 7.4mm; }
+    .coupon-page.per-12 .coupon-stamp-area { right: 3mm; bottom: 4.2mm; width: 20mm; }
+    .coupon-page.per-12 .c-item-code { font-size: 6.4pt; }
+    .coupon-page.per-12 .c-company-blue { font-size: 5pt; }
+    .coupon-page.per-12 .coupon-wm-line { font-size: 6.5px; }
+
+    /* KONFIRMASI INLINE & STATUS DATA */
+    .inline-confirm {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #78350f;
+      font-size: 13px;
+    }
+    .inline-confirm.danger {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #7f1d1d;
+    }
+    .inline-confirm.show { display: block; }
+    .inline-status {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .inline-status.show { display: block; }
+    .inline-status.warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
 
     /* MODAL & TOAST */
     .modal-backdrop {
       position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
       inset: 0;
-      background: rgba(15, 23, 42, 0.52);
-      z-index: 90;
+      background: rgba(15, 23, 42, 0.56);
+      z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.show { display: flex; }
+    .modal-backdrop.show { display: flex !important; }
     .modal-box {
       background: #fff;
       border-radius: 12px;
@@ -755,7 +962,7 @@
       bottom: 18px;
       right: 16px;
       left: 16px;
-      z-index: 100;
+      z-index: 10000;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -808,6 +1015,7 @@
       .coupon-page {
         margin: 0 !important;
         box-shadow: none !important;
+        border: none !important;
         page-break-after: always;
         break-after: page;
       }
@@ -1335,7 +1543,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Generator &amp; Cetak Kupon (PDF)</h2>
-            <p class="card-desc">Format kupon dengan watermark berulang, label miring, stempel inisial kotak biru, dan kode barang bawah.</p>
+            <p class="card-desc">Format kwitansi lengkap dengan bonggol/potongan kecil bernomor urut kebalikan, No. Faktur sejajar kanan, watermark, stempel monogram, dan kode barang bawah.</p>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary btn-sm" onclick="printCoupons()">🖨️ Cetak / Simpan PDF</button>
@@ -1378,8 +1586,23 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Preset Cepat Rentang</label>
-            <div class="btn-row" style="gap:4px;">
+            <label>Posisi Potongan Kecil (Bonggol)</label>
+            <select id="c-stub-pos" onchange="renderCouponPreview()">
+              <option value="left" selected>Kiri (Standar Kwitansi)</option>
+              <option value="right">Kanan</option>
+              <option value="none">Tanpa Bonggol (Penuh)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>No. Urut Kebalikan di Bonggol</label>
+            <select id="c-rev-mode" onchange="renderCouponPreview()">
+              <option value="inclusive" selected>Urut Mundur 120→1 (115 = 6 termasuk ini)</option>
+              <option value="after">Sisa Setelah Sobek 119→0 (115 = 5 sisa)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Preset Cepat Rentang Kupon</label>
+            <div class="btn-row" style="gap:6px;">
               <button type="button" class="btn btn-outline btn-sm" onclick="setCouponPreset('sample10')">1–10</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="setCouponPreset('unpaid')">Belum Lunas</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="setCouponPreset('last10')">10 Akhir</button>
@@ -1396,7 +1619,13 @@
             <input type="checkbox" id="c-stamp" checked onchange="renderCouponPreview()" /> Stempel &amp; Nama Biru
           </label>
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500;">
-            <input type="checkbox" id="c-cutlines" checked onchange="renderCouponPreview()" /> Garis potong putus-putus
+            <input type="checkbox" id="c-kwitansi-frame" checked onchange="renderCouponPreview()" /> Bingkai ala kwitansi
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500;">
+            <input type="checkbox" id="c-stub-detail" checked onchange="renderCouponPreview()" /> Info Faktur/Tgl/Rp di bonggol
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500;">
+            <input type="checkbox" id="c-cutlines" checked onchange="renderCouponPreview()" /> Garis potong &amp; sobek (✂)
           </label>
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:500;">
             <input type="checkbox" id="c-bw" onchange="renderCouponPreview()" /> Mode Hitam-Putih
@@ -1409,7 +1638,7 @@
           <div id="coupon-preview-box"></div>
         </div>
         <p class="input-hint" style="margin-top:8px;">
-          Tip cetak PDF di HP/PC: Pilih <strong>Save as PDF / Simpan sebagai PDF</strong>, orientasi <strong>Portrait</strong>, margin <strong>Tidak ada / Minimal</strong>, dan matikan <em>Header &amp; Footer</em> agar 1 halaman pas tanpa terpotong. Untuk performa HP tetap ringan, jika mencetak 120–180 kupon sekaligus, disarankan cetak per batch 30–60 lembar.
+          Tip cetak PDF di HP/PC: Pilih <strong>Save as PDF / Simpan sebagai PDF</strong>, orientasi <strong>Portrait</strong>, skala <strong>100% / Default</strong>, margin <strong>Tidak ada / Minimal</strong>, dan matikan <em>Header &amp; Footer</em> agar 1 halaman pas tanpa terpotong. Untuk performa HP tetap ringan, jika mencetak 120–180 kupon sekaligus, disarankan cetak per batch 30–60 lembar.
         </p>
       </div>
     </section>
@@ -1473,7 +1702,7 @@
             <h3 style="margin:0 0 6px; font-size:14px;">Backup / Restore JSON</h3>
             <p class="card-desc" style="margin-bottom:10px;">Menyimpan seluruh konsumen, faktur, pembayaran, dan pengaturan dalam 1 file <code>.json</code>.</p>
             <div class="btn-row">
-              <button class="btn btn-primary btn-sm" onclick="exportJSON()">⬇️ Download Backup JSON</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportJSON()">⬇️ Download Backup JSON</button>
               <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
                 ⬆️ Import Backup JSON
                 <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
@@ -1485,9 +1714,9 @@
             <h3 style="margin:0 0 6px; font-size:14px;">Export Laporan CSV (Excel)</h3>
             <p class="card-desc" style="margin-bottom:10px;">Format UTF-8 BOM pemisah titik koma (<code>;</code>) agar rapi di Microsoft Excel Indonesia.</p>
             <div class="btn-row">
-              <button class="btn btn-accent btn-sm" onclick="exportCSV('konsumen')">📊 CSV Konsumen</button>
-              <button class="btn btn-accent btn-sm" onclick="exportCSV('faktur')">📊 CSV Rekap Faktur</button>
-              <button class="btn btn-accent btn-sm" onclick="exportCSV('bayar')">📊 CSV Pembayaran</button>
+              <button type="button" class="btn btn-accent btn-sm" onclick="exportCSV('konsumen')">📊 CSV Konsumen</button>
+              <button type="button" class="btn btn-accent btn-sm" onclick="exportCSV('faktur')">📊 CSV Rekap Faktur</button>
+              <button type="button" class="btn btn-accent btn-sm" onclick="exportCSV('bayar')">📊 CSV Pembayaran</button>
             </div>
           </div>
         </div>
@@ -1496,14 +1725,32 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Kelola Data Prototipe</h2>
-            <p class="card-desc">Reset ke 3 data konsumen fiktif contoh atau kosongkan seluruh database untuk mulai isi data baru.</p>
+            <h2 class="card-title">Kelola Data Lokal (LocalStorage)</h2>
+            <p class="card-desc">Seluruh data tersimpan 100% lokal di browser perangkat ini (tanpa server/Firebase). Rutin unduh Backup JSON agar data aman saat ganti HP atau membersihkan cache.</p>
           </div>
         </div>
         <div class="btn-row">
-          <button class="btn btn-warn-soft" onclick="confirmResetDemo()">🔄 Reset ke 3 Data Demo Fiktif</button>
-          <button class="btn btn-danger-soft" onclick="confirmClearAll()">🗑️ Kosongkan Semua Data</button>
+          <button type="button" class="btn btn-warn-soft" id="btn-reset-demo" onclick="confirmResetDemo()">🔄 Reset ke 3 Data Demo Fiktif</button>
+          <button type="button" class="btn btn-danger-soft" id="btn-clear-all" onclick="confirmClearAll()">🗑️ Kosongkan Semua Data</button>
         </div>
+
+        <div class="inline-confirm" id="inline-confirm-reset">
+          <strong>Yakin ganti seluruh data saat ini dengan 3 konsumen demo fiktif (4 faktur, 5 pembayaran)?</strong>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="executeResetDemo()">✅ Ya, Reset Sekarang</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="cancelInlineConfirms()">Batal</button>
+          </div>
+        </div>
+
+        <div class="inline-confirm danger" id="inline-confirm-clear">
+          <strong>Yakin HAPUS SEMUA konsumen, faktur, dan pembayaran dari browser ini?</strong> (Pengaturan perusahaan tetap aman.)
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="executeClearAll()">🗑️ Ya, Kosongkan Semua</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="cancelInlineConfirms()">Batal</button>
+          </div>
+        </div>
+
+        <div class="inline-status" id="data-action-status"></div>
         <p class="input-hint" style="margin-top:10px;" id="storage-usage-info"></p>
       </div>
     </section>
@@ -1511,7 +1758,7 @@
   </main>
 
   <footer class="app-footer">
-    BukuKupon 4GL • File tunggal HTML siap GitHub Pages • Seluruh data disimpan lokal di browser (LocalStorage).
+    BukuKupon 4GL v2 • Mode Lengkap Lokal (LocalStorage) • File tunggal HTML siap GitHub Pages.
   </footer>
 
   <!-- DEDICATED PRINT STAGE -->
@@ -1848,6 +2095,7 @@
       /* ========================
          STATE MANAGEMENT
          ======================== */
+      let storageAvailable = true;
       let state = loadState();
       let dashStatusFilter = 'SEMUA';
       let currentPrintMode = 'history'; // 'history' or 'kupon'
@@ -1858,25 +2106,35 @@
           if (!raw) {
             const def = createDefaultData();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+            storageAvailable = true;
             return def;
           }
           const parsed = JSON.parse(raw);
           if (!parsed.settings || !Array.isArray(parsed.konsumen) || !Array.isArray(parsed.faktur) || !Array.isArray(parsed.pembayaran)) {
             throw new Error('Struktur data tidak lengkap');
           }
+          storageAvailable = true;
           return parsed;
         } catch (err) {
-          console.warn('Reset ke default:', err);
+          storageAvailable = false;
+          console.warn('Fallback ke data default di memori:', err);
           return createDefaultData();
         }
       }
 
       function persistState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const serialized = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          storageAvailable = true;
           updateHeaderMeta();
+          return true;
         } catch (err) {
-          showToast('Penyimpanan browser penuh! Segera download Backup JSON.', 'error');
+          storageAvailable = false;
+          console.warn('LocalStorage error:', err);
+          showToast('Penyimpanan lokal diblokir/penuh. Data sementara di memori — segera Backup JSON.', 'error');
+          updateHeaderMeta();
+          return false;
         }
       }
 
@@ -2551,8 +2809,9 @@
         document.getElementById('b-nominal').value = qty * (Number(f.angsur) || 0);
         const startNo = m.paidQty + 1;
         const endNo = Math.min(f.tenor, m.paidQty + qty);
+        const sisaSetelah = Math.max(0, f.tenor - endNo);
         const hint = qty > 0 && startNo <= f.tenor
-          ? `Perkiraan sobek kupon: ${startNo === endNo ? startNo : startNo + '-' + endNo}/${f.tenor}`
+          ? `Perkiraan sobek kupon: ${startNo === endNo ? startNo : startNo + '-' + endNo}/${f.tenor} • Sisa di bonggol setelah bayar: ${sisaSetelah} lbr`
           : (m.sisaQty === 0 ? 'Faktur ini sudah lunas (0 sisa kupon).' : 'Masukkan jumlah kupon');
         document.getElementById('b-range-hint').textContent = hint;
       };
@@ -2921,6 +3180,27 @@
         return `<div class="coupon-watermark">${out}</div>`;
       }
 
+      function getReverseCouponInfo(num, tenor, revMode) {
+        const n = Number(num) || 1;
+        const t = Number(tenor) || 1;
+        if (revMode === 'after') {
+          const rem = Math.max(0, t - n);
+          return {
+            value: rem,
+            label: 'SISA',
+            sub: rem === 0 ? 'LUNAS' : 'lbr lagi',
+            isLast: rem === 0
+          };
+        }
+        const rev = Math.max(1, t - n + 1);
+        return {
+          value: rev,
+          label: 'NO. URUT',
+          sub: rev === 1 ? 'TERAKHIR' : `dari ${t}`,
+          isLast: rev === 1
+        };
+      }
+
       window.renderCouponPreview = function () {
         const f = getFakturById(document.getElementById('c-faktur').value);
         const box = document.getElementById('coupon-preview-box');
@@ -2934,8 +3214,12 @@
         const paper = document.getElementById('c-paper').value;
         const perPage = parseInt(document.getElementById('c-perpage').value, 10) || 10;
         const dateMode = document.getElementById('c-datemode').value;
+        const stubPos = (document.getElementById('c-stub-pos') || {}).value || 'left';
+        const revMode = (document.getElementById('c-rev-mode') || {}).value || 'inclusive';
         const useWm = document.getElementById('c-watermark').checked;
         const useStamp = document.getElementById('c-stamp').checked;
+        const useFrame = document.getElementById('c-kwitansi-frame') ? document.getElementById('c-kwitansi-frame').checked : true;
+        const useStubDetail = document.getElementById('c-stub-detail') ? document.getElementById('c-stub-detail').checked : true;
         const useCut = document.getElementById('c-cutlines').checked;
         const useBw = document.getElementById('c-bw').checked;
 
@@ -2945,8 +3229,16 @@
 
         const totalCoupons = to - from + 1;
         const totalPages = Math.ceil(totalCoupons / perPage);
-        sumBar.innerHTML = `Menyiapkan <strong>${totalCoupons} kupon</strong> (No. <strong>${from}–${to}</strong> dari ${f.tenor}) dalam <strong>${totalPages} halaman ${paper.toUpperCase()}</strong> • Isi ${perPage} kupon/hal.` +
-          (totalCoupons > 60 ? ' <em>(Catatan: banyak lembar bisa sedikit melambat di browser HP saat render PDF.)</em>' : '');
+        const sampleFirst = getReverseCouponInfo(from, f.tenor, revMode);
+        const sampleLast = getReverseCouponInfo(to, f.tenor, revMode);
+
+        sumBar.innerHTML =
+          `Menyiapkan <strong>${totalCoupons} kupon</strong> (No. <strong>${from}–${to}</strong> dari ${f.tenor}) • ` +
+          `<strong>${totalPages} halaman ${paper.toUpperCase()}</strong> (${perPage}/hal)` +
+          (stubPos !== 'none'
+            ? ` • Bonggol ${from}/${f.tenor} → <strong>${sampleFirst.value}</strong>, ${to}/${f.tenor} → <strong>${sampleLast.value}</strong>.`
+            : ' • Tanpa bonggol.') +
+          (totalCoupons > 60 ? ' <em>(Tip: cetak per batch 30–60 lembar agar ringan di HP.)</em>' : '');
 
         const wmHtml = useWm ? buildWatermarkHtml(state.settings.watermarkText, perPage) : '';
         const stampSvg = buildStampSvg(state.settings.stampInitials);
@@ -2965,44 +3257,95 @@
             const cDateISO = dateMode === 'jatuhtempo'
               ? addNonSundayDays(f.tanggal, num, isInclusiveStart())
               : f.tanggal;
+            const rev = getReverseCouponInfo(num, f.tenor, revMode);
+
+            const stubHtml = stubPos === 'none' ? '' : `
+              <div class="coupon-stub">
+                ${useCut ? '<span class="stub-scissor" aria-hidden="true">✂</span>' : ''}
+                <div class="stub-top">
+                  <div class="stub-label">${rev.label}</div>
+                  <div class="stub-rev-num${rev.isLast ? ' is-last' : ''}">${rev.value}</div>
+                  <div class="stub-subtag">${escapeHtml(rev.sub)}</div>
+                </div>
+                ${useStubDetail ? `
+                  <div class="stub-divider"></div>
+                  <div class="stub-meta">
+                    <div class="stub-meta-row">
+                      <span class="stub-meta-key">Kupon</span>
+                      <span class="stub-meta-val">${num}/${f.tenor}</span>
+                    </div>
+                    <div class="stub-meta-row">
+                      <span class="stub-meta-key">Faktur</span>
+                      <span class="stub-meta-val">${escapeHtml(f.noFaktur)}</span>
+                    </div>
+                    <div class="stub-meta-row">
+                      <span class="stub-meta-key">Tgl</span>
+                      <span class="stub-meta-val">${fmtDMY2(cDateISO)}</span>
+                    </div>
+                    <div class="stub-meta-row">
+                      <span class="stub-meta-key">Rp</span>
+                      <span class="stub-meta-val">${fmtNum(f.angsur)}</span>
+                    </div>
+                  </div>
+                ` : ''}
+                <div class="stub-sign">Paraf</div>
+              </div>
+            `;
+
+            const cardClasses = [
+              'coupon-card',
+              useBw ? 'bw-mode' : '',
+              useFrame ? 'with-frame' : '',
+              stubPos === 'right' ? 'stub-right' : ''
+            ].filter(Boolean).join(' ');
 
             cardsHtml += `
-              <div class="coupon-card${useBw ? ' bw-mode' : ''}">
-                ${wmHtml}
-                <div class="coupon-body">
-                  <table class="coupon-rows">
-                    <tr>
-                      <td class="c-label">No. Kupon</td>
-                      <td class="c-colon">:</td>
-                      <td class="c-val no-kp">${num}/${f.tenor}&nbsp;&nbsp;${escapeHtml(f.noFaktur)}</td>
-                    </tr>
-                    <tr>
-                      <td class="c-label">Nama</td>
-                      <td class="c-colon">:</td>
-                      <td class="c-val">${escapeHtml(k ? k.nama : '-')}</td>
-                    </tr>
-                    <tr>
-                      <td class="c-label">N. Usaha</td>
-                      <td class="c-colon">:</td>
-                      <td class="c-val">${escapeHtml(k && k.usaha ? k.usaha : '-')}${contactLine ? `<div class="c-val subline">${escapeHtml(contactLine)}</div>` : ''}</td>
-                    </tr>
-                    <tr>
-                      <td class="c-label">Tanggal</td>
-                      <td class="c-colon">:</td>
-                      <td class="c-val">${fmtDMY2(cDateISO)}</td>
-                    </tr>
-                    <tr>
-                      <td class="c-label">Rp.</td>
-                      <td class="c-colon">:</td>
-                      <td class="c-val nominal">${fmtNum(f.angsur)}</td>
-                    </tr>
-                  </table>
-                  <div class="coupon-footer">
-                    <div class="c-item-code">${escapeHtml(bottomCode)}</div>
-                    ${useStamp ? `<div class="c-company-blue">${escapeHtml(companyBlue)}</div>` : ''}
+              <div class="${cardClasses}">
+                ${stubHtml}
+                <div class="coupon-main">
+                  ${wmHtml}
+                  <div class="coupon-body">
+                    <table class="coupon-rows">
+                      <colgroup>
+                        <col class="col-label" style="width:${perPage === 12 ? '15.5mm' : perPage === 8 ? '19mm' : '17.5mm'};" />
+                        <col class="col-colon" style="width:${perPage === 12 ? '2.3mm' : '2.8mm'};" />
+                        <col class="col-val-l" />
+                        <col class="col-val-r" style="width:24mm;" />
+                      </colgroup>
+                      <tr>
+                        <td class="c-label">No. Kupon</td>
+                        <td class="c-colon">:</td>
+                        <td class="c-val no-kp">${num}/${f.tenor}</td>
+                        <td class="c-val no-faktur-right">${escapeHtml(f.noFaktur)}</td>
+                      </tr>
+                      <tr>
+                        <td class="c-label">Nama</td>
+                        <td class="c-colon">:</td>
+                        <td class="c-val" colspan="2">${escapeHtml(k ? k.nama : '-')}</td>
+                      </tr>
+                      <tr>
+                        <td class="c-label">N. Usaha</td>
+                        <td class="c-colon">:</td>
+                        <td class="c-val" colspan="2">${escapeHtml(k && k.usaha ? k.usaha : '-')}${contactLine ? `<div class="c-val subline">${escapeHtml(contactLine)}</div>` : ''}</td>
+                      </tr>
+                      <tr>
+                        <td class="c-label">Tanggal</td>
+                        <td class="c-colon">:</td>
+                        <td class="c-val" colspan="2">${fmtDMY2(cDateISO)}</td>
+                      </tr>
+                      <tr>
+                        <td class="c-label">Rp.</td>
+                        <td class="c-colon">:</td>
+                        <td class="c-val nominal" colspan="2">${fmtNum(f.angsur)}</td>
+                      </tr>
+                    </table>
+                    <div class="coupon-footer">
+                      <div class="c-item-code">${escapeHtml(bottomCode)}</div>
+                      ${useStamp ? `<div class="c-company-blue">${escapeHtml(companyBlue)}</div>` : ''}
+                    </div>
                   </div>
+                  ${useStamp ? `<div class="coupon-stamp-area"><div class="coupon-hormat">Hormat kami,</div>${stampSvg}</div>` : ''}
                 </div>
-                ${useStamp ? `<div class="coupon-stamp-area"><div class="coupon-hormat">Hormat kami,</div>${stampSvg}</div>` : ''}
               </div>
             `;
           }
@@ -3048,9 +3391,7 @@
         document.getElementById('s-operator').value = s.operatorName || 'ADMIN';
         document.getElementById('s-city').value = s.cityCode || 'SMI';
         document.getElementById('s-startmode').value = s.startMode || 'inclusive';
-        const kb = (JSON.stringify(state).length / 1024).toFixed(1);
-        document.getElementById('storage-usage-info').textContent =
-          `Penggunaan LocalStorage saat ini: ~${kb} KB (${state.konsumen.length} konsumen, ${state.faktur.length} faktur, ${state.pembayaran.length} pembayaran).`;
+        updateStorageInfo();
       }
 
       window.saveSettings = function (e) {
@@ -3102,10 +3443,11 @@
               () => {
                 state = parsed;
                 persistState();
-                populateKonsumenSelects();
-                populateFakturSelects();
-                loadSettingsForm();
-                renderDashboard();
+                dashStatusFilter = 'SEMUA';
+                document.querySelectorAll('#dash-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'SEMUA'));
+                refreshAllViews();
+                const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                setDataStatus(`✅ Restore JSON selesai pukul ${jam}: ${state.konsumen.length} konsumen, ${state.faktur.length} faktur, ${state.pembayaran.length} pembayaran dimuat.`, false);
                 showToast('Data backup berhasil dipulihkan!', 'success');
               }
             );
@@ -3158,31 +3500,131 @@
         showToast(`CSV ${type} berhasil diunduh.`, 'success');
       };
 
-      window.confirmResetDemo = function () {
-        showConfirm('Reset Data Demo', 'Semua data saat ini akan diganti kembali dengan 3 konsumen fiktif percontohan. Lanjutkan?', 'Reset Demo', () => {
-          state = createDefaultData();
-          persistState();
-          populateKonsumenSelects();
-          populateFakturSelects();
-          loadSettingsForm();
-          renderDashboard();
-          showToast('Data demo fiktif dipulihkan.', 'success');
+      function setDataStatus(msg, isWarn) {
+        const el = document.getElementById('data-action-status');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'inline-status show' + (isWarn ? ' warn' : '');
+      }
+
+      function updateStorageInfo() {
+        const el = document.getElementById('storage-usage-info');
+        if (!el) return;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || '';
+          const kb = (raw.length / 1024).toFixed(1);
+          el.textContent = `Penyimpanan Lokal (LocalStorage): ${storageAvailable ? 'AKTIF ✅' : 'TERBATAS ⚠️'} • Terpakai ~${kb} KB • ${state.konsumen.length} konsumen, ${state.faktur.length} faktur, ${state.pembayaran.length} pembayaran.`;
+        } catch (err) {
+          el.textContent = 'Penyimpanan Lokal (LocalStorage) diblokir browser/mode pratinjau. Data tetap bisa dipakai sementara, tetapi segera Download Backup JSON sebelum menutup tab.';
+        }
+      }
+
+      function refreshAllViews() {
+        ['dash-search', 'kons-search', 'faktur-search', 'bayar-search'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
         });
+        const hTgl = document.getElementById('h-tgl-cetak');
+        if (hTgl) hTgl.value = todayISO();
+        const bTgl = document.getElementById('b-tanggal');
+        if (bTgl) bTgl.value = todayISO();
+
+        resetKonsumenForm();
+        resetFakturForm();
+        populateKonsumenSelects();
+        populateFakturSelects();
+        updateFakturPreview();
+        renderDashboard();
+        renderKonsumenTable();
+        renderFakturTable();
+        renderBayarTable();
+        loadSettingsForm();
+        onBayarFakturChange();
+        onCouponFakturChange();
+        renderHistoryPreview();
+        updateHeaderMeta();
+        updateStorageInfo();
+      }
+
+      window.cancelInlineConfirms = function () {
+        const r = document.getElementById('inline-confirm-reset');
+        const c = document.getElementById('inline-confirm-clear');
+        if (r) r.classList.remove('show');
+        if (c) c.classList.remove('show');
+      };
+
+      window.confirmResetDemo = function () {
+        window.cancelInlineConfirms();
+        const box = document.getElementById('inline-confirm-reset');
+        if (box) {
+          box.classList.add('show');
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          window.executeResetDemo();
+        }
+      };
+
+      window.executeResetDemo = function () {
+        window.cancelInlineConfirms();
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) { /* abaikan */ }
+        state = createDefaultData();
+        const ok = persistState();
+        dashStatusFilter = 'SEMUA';
+        document.querySelectorAll('#dash-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'SEMUA'));
+        refreshAllViews();
+        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setDataStatus(
+          ok
+            ? `✅ Reset selesai pukul ${jam}: ${state.konsumen.length} konsumen demo, ${state.faktur.length} faktur, ${state.pembayaran.length} pembayaran dimuat.`
+            : `⚠️ Data demo dimuat di memori (${jam}), tetapi LocalStorage browser diblokir/penuh. Segera Backup JSON bila perlu.`,
+          !ok
+        );
+        showToast('Data demo fiktif berhasil dipulihkan!', ok ? 'success' : 'warn');
+        switchTab('dashboard');
       };
 
       window.confirmClearAll = function () {
-        showConfirm('Kosongkan Semua Data', 'Seluruh konsumen, faktur, dan pembayaran akan DIHAPUS permanen dari browser ini (pengaturan perusahaan tetap). Pastikan sudah Backup JSON!', 'Hapus Semua', () => {
-          state.konsumen = [];
-          state.faktur = [];
-          state.pembayaran = [];
-          persistState();
-          populateKonsumenSelects();
-          populateFakturSelects();
-          loadSettingsForm();
-          renderDashboard();
-          showToast('Seluruh data berhasil dikosongkan.', 'warn');
-        });
+        window.cancelInlineConfirms();
+        const box = document.getElementById('inline-confirm-clear');
+        if (box) {
+          box.classList.add('show');
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          window.executeClearAll();
+        }
       };
+
+      window.executeClearAll = function () {
+        window.cancelInlineConfirms();
+        state.konsumen = [];
+        state.faktur = [];
+        state.pembayaran = [];
+        const ok = persistState();
+        dashStatusFilter = 'SEMUA';
+        document.querySelectorAll('#dash-filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'SEMUA'));
+        refreshAllViews();
+        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setDataStatus(
+          ok
+            ? `🗑️ Seluruh data konsumen, faktur, dan pembayaran berhasil dikosongkan pukul ${jam}.`
+            : `🗑️ Data dikosongkan di memori pukul ${jam} (LocalStorage browser terbatas).`,
+          true
+        );
+        showToast('Seluruh data berhasil dikosongkan.', 'warn');
+      };
+
+      // Safety close for modal backdrop click and Escape key
+      (function bindModalSafety() {
+        const backdrop = document.getElementById('confirm-modal');
+        if (backdrop) {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.remove('show');
+          });
+        }
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && backdrop) backdrop.classList.remove('show');
+        });
+      })();
 
       function copyText(str, okMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3224,11 +3666,18 @@
         renderFakturTable();
         renderBayarTable();
         loadSettingsForm();
+        updateStorageInfo();
         renderHistoryPreview();
-        renderCouponPreview();
+        onCouponFakturChange();
         // Keep history as initial sync default
         syncHistoryPrintStage(document.getElementById('history-preview-box').innerHTML);
       }
+
+      // Expose table renderers for inline search/filter handlers
+      window.renderDashboard = renderDashboard;
+      window.renderKonsumenTable = renderKonsumenTable;
+      window.renderFakturTable = renderFakturTable;
+      window.renderBayarTable = renderBayarTable;
 
       init();
     })();
